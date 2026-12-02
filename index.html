@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <title>P3 Web</title>
+  </head>
+  <body>
+    <main>
+      <!-- Shown when Web Bluetooth isn't available (e.g. Safari) -->
+      <section id="unsupported" class="screen center" hidden>
+        <h2>Bluetooth isn't available here</h2>
+        <p id="unsupported-reason" class="muted">
+          iOS Safari doesn't support Web Bluetooth. Open this page in <strong>Bluefy</strong>
+          (free on the App Store) to connect to your PAX&nbsp;3.
+        </p>
+        <button id="copy-link" class="pill-btn" type="button">Copy link for Bluefy</button>
+        <p class="muted small">Desktop Chrome and Edge work too.</p>
+      </section>
+
+      <section id="app-main">
+        <!-- Not connected / connecting / serial entry -->
+        <div id="connect-panel" class="connect-screen center">
+          <h2 id="connect-title" class="connect-title">Shake to pair</h2>
+
+          <div id="device-art" class="device-art" aria-hidden="true">
+            <svg viewBox="0 0 140 320">
+              <defs>
+                <!-- Burgundy anodized body: warm highlight left of center, darker curved edges -->
+                <linearGradient id="shell" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#3b1a20"/>
+                  <stop offset="0.07" stop-color="#7a3d46"/>
+                  <stop offset="0.3" stop-color="#9c5a62"/>
+                  <stop offset="0.5" stop-color="#8e4d56"/>
+                  <stop offset="0.78" stop-color="#7a3e47"/>
+                  <stop offset="0.93" stop-color="#5c2a32"/>
+                  <stop offset="1" stop-color="#2e1317"/>
+                </linearGradient>
+                <linearGradient id="cap" x1="0" x2="1" y1="0" y2="0">
+                  <stop offset="0" stop-color="#050506"/>
+                  <stop offset="0.3" stop-color="#26262a"/>
+                  <stop offset="0.5" stop-color="#1a1a1d"/>
+                  <stop offset="1" stop-color="#050506"/>
+                </linearGradient>
+                <linearGradient id="shade" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#fff" stop-opacity="0.07"/>
+                  <stop offset="0.35" stop-color="#fff" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#000" stop-opacity="0.25"/>
+                </linearGradient>
+                <!-- Fine grain for the bead-blasted finish -->
+                <filter id="grain" x="0" y="0" width="100%" height="100%">
+                  <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="3" result="n"/>
+                  <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0"/>
+                  <feComposite in2="SourceGraphic" operator="in"/>
+                </filter>
+                <!-- LED glow: a wide blue halo, a tighter bright ring, then the near-white petals -->
+                <filter id="led-glow" x="-300%" y="-300%" width="700%" height="700%">
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="wide"/>
+                  <feFlood flood-color="#3a7dff" flood-opacity="1"/>
+                  <feComposite in2="wide" operator="in" result="halo"/>
+                  <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="tight"/>
+                  <feFlood flood-color="#6aa8ff"/>
+                  <feComposite in2="tight" operator="in" result="ring"/>
+                  <feMerge><feMergeNode in="halo"/><feMergeNode in="halo"/><feMergeNode in="halo"/><feMergeNode in="ring"/><feMergeNode in="ring"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+                <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="5"/>
+                </filter>
+                <clipPath id="body-clip"><rect x="28" y="12" width="84" height="288" rx="10"/></clipPath>
+              </defs>
+
+              <g class="device-body">
+                <ellipse cx="70" cy="305" rx="44" ry="5" fill="#000" opacity="0.18" filter="url(#soft)"/>
+                <rect x="28" y="12" width="84" height="288" rx="10" fill="url(#shell)"/>
+                <g clip-path="url(#body-clip)">
+                  <rect x="28" y="12" width="84" height="288" fill="url(#shade)"/>
+                  <rect x="28" y="12" width="84" height="288" fill="#fff" filter="url(#grain)"/>
+                  <!-- black mouthpiece cap above the seam -->
+                  <rect x="28" y="12" width="84" height="12" fill="url(#cap)"/>
+                  <!-- mouthpiece seam and top lip -->
+                  <path d="M28 24h84" stroke="#000" stroke-opacity="0.55" stroke-width="1"/>
+                  <path d="M28 25h84" stroke="#fff" stroke-opacity="0.06" stroke-width="1"/>
+                </g>
+                <rect x="28.5" y="12.5" width="83" height="287" rx="9.5" fill="none" stroke="#2a0f13" stroke-opacity="0.35"/>
+
+                <!-- Four-petal X light -->
+                <g id="device-light" class="device-light" filter="url(#led-glow)">
+                  <g transform="translate(70 104)">
+                    <rect x="-2.3" y="-13" width="4.6" height="8.4" rx="2.3" transform="rotate(45)"/>
+                    <rect x="-2.3" y="-13" width="4.6" height="8.4" rx="2.3" transform="rotate(135)"/>
+                    <rect x="-2.3" y="-13" width="4.6" height="8.4" rx="2.3" transform="rotate(225)"/>
+                    <rect x="-2.3" y="-13" width="4.6" height="8.4" rx="2.3" transform="rotate(315)"/>
+                  </g>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div id="connect-detail" class="connect-detail">
+            <p>Turn your PAX 3 on by pressing the mouthpiece.</p>
+            <p>Keep shaking your device until blue lights appear. When they do, hit <em>Connect</em>.</p>
+          </div>
+
+          <form id="serial-form" class="serial-form" hidden autocomplete="off">
+            <p class="small muted">
+              This browser won't let the page read the device's serial number, which the app
+              needs to talk to it. Type the PAX 3's serial number (usually 8 letters and
+              digits): it's printed on the device or its box, and shown in the official PAX app.
+            </p>
+            <input id="serial-input" name="serial" inputmode="latin" autocapitalize="characters"
+                   spellcheck="false" maxlength="16" placeholder="e.g. A1B2C3D4" />
+            <button class="pill-btn" type="submit">Use serial</button>
+            <p id="serial-error" class="error small" hidden></p>
+          </form>
+
+          <div class="btn-stack">
+            <button id="btn-reconnect" class="pill-btn" type="button" hidden>Reconnect</button>
+            <button id="btn-connect" class="pill-btn" type="button">Connect</button>
+            <button id="btn-cancel" class="pill-btn pill-outline" type="button" hidden>Cancel</button>
+          </div>
+        </div>
+
+        <!-- Connected -->
+        <div id="device-panel" hidden>
+          <header class="device-header">
+            <div class="device-id">
+              <svg id="battery-icon" viewBox="0 0 14 24" class="battery-icon" aria-hidden="true">
+                <rect x="4.5" y="0.75" width="5" height="2.5" rx="0.8" fill="currentColor"/>
+                <rect x="1" y="3" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+                <rect id="battery-level" x="3" y="5" width="8" height="16" rx="0.8" fill="currentColor"/>
+              </svg>
+              <span id="device-name" class="device-name">PAX 3</span>
+              <span id="battery-text" class="battery-text"></span>
+            </div>
+            <div class="header-icons">
+              <span id="lock-icon" class="icon-btn" role="img" aria-label="Lock state"></span>
+              <button id="btn-settings" class="icon-btn" type="button" aria-label="Settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gear"/></svg>
+              </button>
+            </div>
+          </header>
+
+          <div id="suspect-banner" class="banner" hidden>
+            Packets from the PAX aren't decoding. The serial number is probably wrong.
+            <button id="btn-fix-serial" class="link" type="button">Re-enter serial</button>
+          </div>
+
+          <div class="dial-wrap">
+            <svg id="dial" class="dial" viewBox="0 0 300 300" role="slider" tabindex="0"
+                 aria-label="Target temperature" aria-valuemin="182" aria-valuemax="215">
+              <path id="dial-track" class="dial-track" />
+              <path id="dial-fill" class="dial-fill" />
+              <circle id="dial-knob" class="dial-knob" r="17" />
+            </svg>
+            <div id="dial-center" class="dial-center">
+              <svg viewBox="0 0 24 24" class="state-glyph" aria-hidden="true">
+                <path d="M12 2.5c.5 3.2 4.8 5.6 4.8 10.2A4.8 4.8 0 0 1 12 17.5a4.8 4.8 0 0 1-4.8-4.8c0-2.2 1.2-3.6 2.2-4.6.2 1.6 1 2.6 2 3 0-3.2-.2-5.6.6-8.6Z"
+                      fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M7 21h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="temp-row">
+            <button id="btn-minus" class="step-btn" type="button" aria-label="Lower temperature">−</button>
+            <div class="set-temp"><span id="set-temp">--</span><sup id="set-unit">°C</sup></div>
+            <button id="btn-plus" class="step-btn" type="button" aria-label="Raise temperature">+</button>
+          </div>
+          <div id="oven-status" class="oven-status">OVEN OFF --°</div>
+
+          <div id="modes" class="mode-pills"></div>
+          <p id="mode-desc" class="mode-desc"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Settings sheet -->
+    <div id="settings" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="settings-name">
+      <button id="btn-close-settings" class="sheet-close" type="button" aria-label="Close settings">✕</button>
+      <div class="sheet-gear">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#gear"/></svg>
+      </div>
+      <div id="name-view" class="sheet-name">
+        <h2 id="settings-name" class="sheet-title">PAX 3</h2>
+        <button id="btn-edit-name" class="icon-btn pencil" type="button" aria-label="Rename device">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5 4 20Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <form id="name-form" class="name-form" hidden autocomplete="off">
+        <input id="name-input" maxlength="24" spellcheck="false" aria-label="Device name" />
+        <button class="pill-btn pill-small" type="submit">Save</button>
+        <button id="btn-cancel-name" class="pill-btn pill-small pill-outline" type="button">Cancel</button>
+      </form>
+
+      <div class="sheet-section">
+        <label class="sheet-label" for="haptics">Haptics</label>
+        <input id="haptics" class="line-slider" type="range" min="0" max="100" step="1" value="100" />
+      </div>
+
+      <div class="sheet-section">
+        <label class="sheet-label" for="brightness">Brightness</label>
+        <input id="brightness" class="line-slider" type="range" min="0" max="100" step="1" value="100" />
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">Color mode</div>
+        <div id="color-modes" class="color-modes"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">Temperature unit</div>
+        <div class="segmented" id="unit-seg">
+          <button type="button" data-unit="F">°F</button>
+          <button type="button" data-unit="C">°C</button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="sheet-label">Device</div>
+        <dl class="info">
+          <dt>Model</dt><dd id="info-model">--</dd>
+          <dt>Firmware</dt><dd id="info-firmware">--</dd>
+          <dt>Serial</dt><dd><span id="info-serial">--</span> <button id="btn-change-serial" class="link" type="button" hidden>change</button></dd>
+          <dt>PID target</dt><dd id="info-pid">--</dd>
+        </dl>
+      </div>
+
+      <div class="sheet-actions">
+        <button id="btn-switch" class="pill-btn" type="button">Switch devices</button>
+        <button id="btn-disconnect" class="pill-btn" type="button">Disconnect</button>
+      </div>
+    </div>
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <g id="gear" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M10.3 2.5h3.4l.5 2.5 1.8.8 2.1-1.4 2.4 2.4-1.4 2.1.8 1.8 2.5.5v3.4l-2.5.5-.8 1.8 1.4 2.1-2.4 2.4-2.1-1.4-1.8.8-.5 2.5h-3.4l-.5-2.5-1.8-.8-2.1 1.4-2.4-2.4 1.4-2.1-.8-1.8-2.5-.5v-3.4l2.5-.5.8-1.8-1.4-2.1 2.4-2.4 2.1 1.4 1.8-.8z"/>
+          <circle cx="12" cy="12" r="3.2"/>
+        </g>
+      </defs>
+    </svg>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
