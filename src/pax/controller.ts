@@ -19,6 +19,7 @@ import {
   MAX_TEMP_C,
   MessageType,
   MIN_TEMP_C,
+  normalizeUuid,
   parseBattery,
   parseDisplayName,
   parseDynamicMode,
@@ -570,7 +571,9 @@ export class PaxController {
 
   // MARK: - Transport events (BluetoothManagerDelegate equivalent)
 
-  private handleEvent(e: TransportEvent): void {
+  private handleEvent(ev: TransportEvent): void {
+    // Every UUID comparison below expects the lowercase 128-bit constants from PaxUUIDs.
+    const e: TransportEvent = 'uuid' in ev && ev.uuid !== undefined ? { ...ev, uuid: normalizeUuid(ev.uuid) } : ev;
     switch (e.type) {
       case 'deviceSelected':
         this.set({ deviceName: e.name, canReconnect: true });

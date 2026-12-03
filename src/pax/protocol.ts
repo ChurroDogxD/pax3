@@ -17,6 +17,17 @@ export const PaxUUIDs = {
   manufacturerChar: '00002a29-0000-1000-8000-00805f9b34fb',
 } as const;
 
+/**
+ * Canonical form for comparing UUIDs: lowercase 128-bit, as Chrome reports them. Browsers built
+ * on iOS CoreBluetooth (e.g. Bluefy) can report uppercase, and some stacks use 16/32-bit short forms.
+ */
+export function normalizeUuid(uuid: string): string {
+  const u = uuid.trim().toLowerCase();
+  if (/^[0-9a-f]{4}$/.test(u)) return `0000${u}-0000-1000-8000-00805f9b34fb`;
+  if (/^[0-9a-f]{8}$/.test(u)) return `${u}-0000-1000-8000-00805f9b34fb`;
+  return u;
+}
+
 export function uuidLabel(uuid: string): string {
   switch (uuid) {
     case PaxUUIDs.service: return 'PAX service';

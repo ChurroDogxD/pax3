@@ -168,9 +168,9 @@ export class WebBluetoothTransport implements PaxTransport {
         saveNoAck();
       }
     }).then(
-      () => { if (gen === this.generation) this.onEvent({ type: 'write', uuid: wc.uuid }); },
+      () => { if (gen === this.generation) this.onEvent({ type: 'write', uuid: PaxUUIDs.writeChar }); },
       (e) => {
-        if (gen === this.generation) this.onEvent({ type: 'error', message: errMsg(e), uuid: wc.uuid });
+        if (gen === this.generation) this.onEvent({ type: 'error', message: errMsg(e), uuid: PaxUUIDs.writeChar });
         throw e;
       },
     );
@@ -221,8 +221,8 @@ export class WebBluetoothTransport implements PaxTransport {
     const gen = this.generation;
     this.enqueue(() => rc.readValue())
       .then(
-        (dv) => { if (gen === this.generation) this.onEvent({ type: 'read', uuid: rc.uuid, data: dvBytes(dv) }); },
-        (e) => { if (gen === this.generation) this.onEvent({ type: 'error', message: errMsg(e), uuid: rc.uuid }); },
+        (dv) => { if (gen === this.generation) this.onEvent({ type: 'read', uuid: PaxUUIDs.readChar, data: dvBytes(dv) }); },
+        (e) => { if (gen === this.generation) this.onEvent({ type: 'error', message: errMsg(e), uuid: PaxUUIDs.readChar }); },
       )
       .finally(() => {
         if (gen !== this.generation) return;
@@ -305,9 +305,9 @@ export class WebBluetoothTransport implements PaxTransport {
         nc.addEventListener('characteristicvaluechanged', this.handleNotify);
         await this.enqueue(() => nc.startNotifications());
         if (stale()) return;
-        this.onEvent({ type: 'notifyState', uuid: nc.uuid, on: true });
+        this.onEvent({ type: 'notifyState', uuid: PaxUUIDs.notifyChar, on: true });
       } catch (e) {
-        if (!stale()) this.onEvent({ type: 'error', message: errMsg(e), uuid: nc.uuid });
+        if (!stale()) this.onEvent({ type: 'error', message: errMsg(e), uuid: PaxUUIDs.notifyChar });
         return;
       }
     }

@@ -271,6 +271,26 @@ describe('PaxController', () => {
       expect(store.get(MockTransport.deviceId)).toBeUndefined();
     });
 
+    it('becomes ready when the browser reports uppercase UUIDs (Bluefy/iOS)', async () => {
+      const { ctrl, mock } = setup();
+      intercept(mock, (e) => ('uuid' in e && e.uuid ? { ...e, uuid: e.uuid.toUpperCase() } : e));
+      await ctrl.connect();
+      await waitFor(() => expect(ctrl.state.connection.kind).toBe('ready'));
+      await waitFor(() => expect(ctrl.state.batteryLevel).toBe(76));
+      expect(ctrl.state.paxServiceConfirmed).toBe(true);
+    });
+
+    it('fails fast on an uppercase notify subscription error', async () => {
+      const { ctrl, mock } = setup('serialError');
+      intercept(mock, (e) =>
+        e.type === 'notifyState'
+          ? { type: 'error', message: 'subscribe failed', uuid: PaxUUIDs.notifyChar.toUpperCase() }
+          : e,
+      );
+      await ctrl.connect();
+      await waitFor(() => expect(ctrl.state.connection).toMatchObject({ kind: 'error', message: 'subscribe failed' }));
+    });
+
     it('drops commands queued before a connection attempt that failed', async () => {
       const { ctrl, mock } = setup();
       ctrl.setTemperature(182);
