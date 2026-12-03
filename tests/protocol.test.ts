@@ -24,6 +24,8 @@ import {
   toHex,
   setTemperature,
   statusRequest,
+  normalizeUuid,
+  PaxUUIDs,
 } from '../src/pax/protocol';
 
 describe('command builders', () => {
@@ -116,5 +118,18 @@ describe('device settings', () => {
     const long = setDisplayName('é'.repeat(20)); // 2 bytes each
     expect(long.payload[0]).toBe(24);
     expect(parseDisplayName(long.payload)).toBe('é'.repeat(12));
+  });
+});
+
+describe('normalizeUuid', () => {
+  it('lowercases full UUIDs', () => {
+    expect(normalizeUuid('8E320203-64D2-11E6-BDF4-0800200C9A66')).toBe(PaxUUIDs.notifyChar);
+  });
+  it('expands 16- and 32-bit short forms', () => {
+    expect(normalizeUuid('2A25')).toBe(PaxUUIDs.serialNumberChar);
+    expect(normalizeUuid('0000180A')).toBe(PaxUUIDs.deviceInfoService);
+  });
+  it('leaves canonical UUIDs unchanged', () => {
+    expect(normalizeUuid(PaxUUIDs.readChar)).toBe(PaxUUIDs.readChar);
   });
 });

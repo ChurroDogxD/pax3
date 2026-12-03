@@ -146,6 +146,19 @@ describe('WebBluetoothTransport connections', () => {
     expect(events.some((e) => e.type === 'connected')).toBe(false);
   });
 
+  it('reports the PAX UUID constants even when the browser reports uppercase ones', async () => {
+    const dev = fakeDevice();
+    for (const c of Object.values(dev.chars)) c.uuid = c.uuid.toUpperCase();
+    const { t, events } = setup(dev);
+    await t.requestAndConnect();
+    await waitFor(() => expect(events.some((e) => e.type === 'read' && e.uuid === PaxUUIDs.readChar)).toBe(true));
+    await t.write(new Uint8Array(32));
+    expect(events).toContainEqual({ type: 'notifyState', uuid: PaxUUIDs.notifyChar, on: true });
+    expect(events).toContainEqual({ type: 'write', uuid: PaxUUIDs.writeChar });
+    const uuids = events.flatMap((e) => ('uuid' in e && e.uuid ? [e.uuid] : []));
+    expect(uuids.every((u) => u === u.toLowerCase())).toBe(true);
+  });
+
   it('keeps the link when a newer attempt on the same device is using it', async () => {
     const dev = fakeDevice();
     const gate = deferred<void>();
